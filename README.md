@@ -92,12 +92,12 @@ Ensure you have **Node.js** (v18.0 or higher) and **npm** installed.
 
 1. **Clone the repository:**
    ```bash
-   https://github.com/jash1509/API-based-Product-Listing-ReactJS-.git
+   git clone https://github.com/your-username/bharatbazaar-storefront.git
    ```
 
 2. **Navigate into the project directory:**
    ```bash
-   cd bharatbazaar-storefront
+   cd API-based-Product-Listing-ReactJS-
    ```
 
 3. **Install dependencies:**
