@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { fetchProducts } from './api/productService';
 import ProductList from './components/ProductList';
 import CartDrawer from './components/CartDrawer';
@@ -14,7 +14,11 @@ import {
   RotateCcw, 
   Coins, 
   Lock, 
-  BadgePercent 
+  BadgePercent,
+  Clock,
+  TrendingUp,
+  Tag,
+  X
 } from 'lucide-react';
 import './App.css';
 
@@ -26,6 +30,13 @@ function App() {
 
   // Search & Navigation States
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [recentSearches, setRecentSearches] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('bb_recent_searches') || '[]');
+    } catch { return []; }
+  });
+  const searchRef = useRef(null);
 
   // Wishlist State (with local storage hydration)
   const [wishlist, setWishlist] = useState(() => {
@@ -66,6 +77,59 @@ function App() {
   useEffect(() => {
     localStorage.setItem('bb_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
+
+  // Close suggestions on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Compute live suggestions from products
+  const searchSuggestions = useCallback(() => {
+    if (!searchQuery.trim() || searchQuery.length < 2) return [];
+    const q = searchQuery.toLowerCase();
+    return products
+      .filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        (p.description && p.description.toLowerCase().includes(q))
+      )
+      .slice(0, 5);
+  }, [searchQuery, products]);
+
+  const suggestedCategories = useCallback(() => {
+    if (!searchQuery.trim() || searchQuery.length < 2) return [];
+    const q = searchQuery.toLowerCase();
+    const cats = [...new Set(products.map(p => p.category))];
+    return cats.filter(c => c.toLowerCase().includes(q)).slice(0, 3);
+  }, [searchQuery, products]);
+
+  const handleSearchSelect = (query) => {
+    setSearchQuery(query);
+    setShowSuggestions(false);
+    // Save to recent searches
+    const updated = [query, ...recentSearches.filter(r => r !== query)].slice(0, 5);
+    setRecentSearches(updated);
+    localStorage.setItem('bb_recent_searches', JSON.stringify(updated));
+  };
+
+  const handleSearchSubmit = (e) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      handleSearchSelect(searchQuery.trim());
+    }
+  };
+
+  const clearRecentSearch = (term, e) => {
+    e.stopPropagation();
+    const updated = recentSearches.filter(r => r !== term);
+    setRecentSearches(updated);
+    localStorage.setItem('bb_recent_searches', JSON.stringify(updated));
+  };
 
   // Load catalog products on mount
   useEffect(() => {
@@ -253,14 +317,120 @@ function App() {
           <a href="#" className="menu-item">About Us</a>
         </div>
 
-        <div className="nav-search-bar">
+        <div className="nav-search-bar" ref={searchRef}>
           <input
             type="text"
             placeholder="Search for products, brands and more..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onKeyDown={handleSearchSubmit}
+            autoComplete="off"
           />
           <Search className="search-field-icon" size={18} />
+
+          {/* Live Search Suggestions Dropdown */}
+          {showSuggestions && (
+            <div className="search-suggestions-dropdown">
+              {/* Recent Searches */}
+              {!searchQuery.trim() && recentSearches.length > 0 && (
+                <div className="suggestions-section">
+                  <div className="suggestions-section-label">
+                    <Clock size={12} /> Recent Searches
+                  </div>
+                  {recentSearches.map((term) => (
+                    <button
+                      key={term}
+                      className="suggestion-item suggestion-recent"
+                      onClick={() => handleSearchSelect(term)}
+                    >
+                      <Clock size={14} className="suggestion-icon" />
+                      <span>{term}</span>
+                      <button
+                        className="remove-recent-btn"
+                        onClick={(e) => clearRecentSearch(term, e)}
+                        aria-label="Remove"
+                      >
+                        <X size={12} />
+                      </button>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Trending categories when no query */}
+              {!searchQuery.trim() && (
+                <div className="suggestions-section">
+                  <div className="suggestions-section-label">
+                    <TrendingUp size={12} /> Popular Categories
+                  </div>
+                  {['Electronics', 'Fashion', 'Mobiles & Accessories', 'Beauty & Personal Care'].map(cat => (
+                    <button
+                      key={cat}
+                      className="suggestion-item suggestion-category"
+                      onClick={() => handleSearchSelect(cat)}
+                    >
+                      <Tag size={14} className="suggestion-icon" />
+                      <span>{cat}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Live product matches */}
+              {searchQuery.trim().length >= 2 && searchSuggestions().length > 0 && (
+                <div className="suggestions-section">
+                  <div className="suggestions-section-label">
+                    <Search size={12} /> Products
+                  </div>
+                  {searchSuggestions().map((product) => (
+                    <button
+                      key={product.id}
+                      className="suggestion-item suggestion-product"
+                      onClick={() => { handleSearchSelect(product.title); onQuickView && setActiveDetailProduct(product); }}
+                    >
+                      <img src={product.image} alt={product.title} className="suggestion-product-img" />
+                      <div className="suggestion-product-info">
+                        <span className="suggestion-product-title">{product.title}</span>
+                        <span className="suggestion-product-price">₹{product.price.toLocaleString()}</span>
+                      </div>
+                      <span className="suggestion-product-category">{product.category}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Category matches */}
+              {searchQuery.trim().length >= 2 && suggestedCategories().length > 0 && (
+                <div className="suggestions-section">
+                  <div className="suggestions-section-label">
+                    <Tag size={12} /> Categories
+                  </div>
+                  {suggestedCategories().map(cat => (
+                    <button
+                      key={cat}
+                      className="suggestion-item suggestion-category"
+                      onClick={() => handleSearchSelect(cat)}
+                    >
+                      <Tag size={14} className="suggestion-icon" />
+                      <span>{cat}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* No results */}
+              {searchQuery.trim().length >= 2 &&
+                searchSuggestions().length === 0 &&
+                suggestedCategories().length === 0 && (
+                <div className="suggestions-no-results">
+                  <Search size={20} />
+                  <p>No results for <strong>"{searchQuery}"</strong></p>
+                  <span>Try a different keyword</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="nav-actions">
