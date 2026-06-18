@@ -4,14 +4,22 @@
 [![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?style=flat&logo=vite)](https://vitejs.dev)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-BharatBazaar is a premium, immersive e-commerce storefront showcasing advanced state management, interactive user workflows, responsive interface layout design, and real-time form validation. Built with React 19 and Vite, it delivers a realistic shopping experience complete with product catalog controls, a persistence-enabled cart, interactive promo code verification, a detailed quick-view overlay, and simulated checkout flows—all styled with a warm light-theme and vibrant orange accents.
+BharatBazaar is a premium, immersive e-commerce storefront showcasing advanced state management, interactive user workflows, responsive interface layout design, and real-time form validation. Built with React 19 and Vite, it delivers a realistic shopping experience complete with a smart search suggestions system, product catalog controls, a persistence-enabled cart, interactive promo code verification, a detailed quick-view overlay, and simulated checkout flows—all styled with a warm light-theme and vibrant orange accents.
 
 ---
 
 ## ✨ Key Features
 
 - **🛍️ Modern Light-Theme UI**: Tailored using custom HSL CSS color variables, smooth micro-animations, card hover scales, and clean, high-contrast borders for an elegant aesthetic.
-- **🔍 Advanced Catalog Filtering & Search**:
+- **🔍 Smart Search with Live Suggestions**:
+  - Auto-complete dropdown that appears as you type (2+ characters).
+  - Live matching product results with thumbnail image, title, price, and category badge.
+  - Matching category shortcuts for fast filtering.
+  - **Recent Searches** history stored in `localStorage` with individual remove buttons.
+  - **Popular Categories** displayed when the search bar is focused but empty.
+  - "No results" fallback state for unmatched queries.
+  - Closes on outside click; Enter key submits and saves search to history.
+- **🔍 Advanced Catalog Filtering**:
   - Live search filtering by title, description, or category.
   - Dynamically sorted grids (Popularity, Price: Low to High, Price: High to Low, Average Rating).
   - Sidebar category quick tabs (*All Categories, Mobiles & Accessories, Home & Kitchen, Fashion, Beauty & Personal Care, Electronics, Books & Stationery, Sports & Fitness*).
@@ -30,27 +38,29 @@ BharatBazaar is a premium, immersive e-commerce storefront showcasing advanced s
     - **Netbanking**: Dropdown selector supporting major banks.
   - Interactive processing state spinner (network delay simulator) leading to a transaction receipt modal containing a unique transaction ID.
 - **🔍 Immersive Product Quick-View Modals**:
-  - Pop-up overlay details detailing descriptions, stock levels, rating metrics, and a dynamic "Related Products" recommendation shelf.
+  - Pop-up overlay detailing descriptions, stock levels, rating metrics, and a dynamic "Related Products" recommendation shelf.
 - **⚡ Skeleton Loader Shimmers**:
-  - Designed placeholder blocks that render during content loading phases to eliminate Layout Cumulative Shift (CLS).
+  - Placeholder blocks that render during content loading phases to eliminate Cumulative Layout Shift (CLS).
 - **🔔 Toast Alert Dispatcher**:
   - Self-clearing notification toast queue displaying tailored feedback colors (success, warnings, danger alerts).
+- **🖼️ Resilient Image Handling**:
+  - `onError` fallback on all product cards — gracefully replaces broken images with a styled placeholder instead of the browser's broken image icon.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Core**: React 19 (Functional Components, Hooks like `useState`, `useEffect`, `useMemo`, `useRef`, State Lifting)
+- **Core**: React 19 (Functional Components, Hooks: `useState`, `useEffect`, `useMemo`, `useRef`, `useCallback`, State Lifting)
 - **Build Tool**: Vite 8
 - **Icons**: Lucide React
 - **Styling**: Vanilla CSS (Custom properties/variables, CSS Keyframe Animations)
-- **Data Source**: Static local JSON API (`/public/products.json`) populated with curated items (Electronics, Fashion, Books, Kitchen, Beauty, etc.) mimicking mock structures.
+- **Data Source**: Static local JSON API (`/public/products.json`) populated with curated Indian market items (Electronics, Fashion, Books, Kitchen, Beauty, etc.)
 
 ### Directory Structure
 
 ```
 ├── public
-│   ├── products.json           # Catalog dataset
+│   ├── products.json           # Catalog dataset (12 curated products)
 │   └── icons.svg               # SVG icons asset
 ├── src
 │   ├── api
@@ -58,23 +68,23 @@ BharatBazaar is a premium, immersive e-commerce storefront showcasing advanced s
 │   ├── components
 │   │   ├── CartDrawer.jsx       # Cart overlay & promo actions
 │   │   ├── CartDrawer.css
-│   │   ├── CheckoutModal.jsx    # Shipping fields & card spacing details
+│   │   ├── CheckoutModal.jsx    # Shipping fields & payment method forms
 │   │   ├── CheckoutModal.css
-│   │   ├── ProductCard.jsx      # Grid item cards
+│   │   ├── ProductCard.jsx      # Grid item cards with image fallback
 │   │   ├── ProductCard.css
 │   │   ├── ProductDetailModal.jsx # Recommendation carousel & specs view
 │   │   ├── ProductDetailModal.css
-│   │   ├── ProductList.jsx      # Search input, sidebar filters, sorting controls
+│   │   ├── ProductList.jsx      # Sidebar filters, sorting controls & grid
 │   │   ├── ProductList.css
 │   │   ├── SkeletonLoader.jsx   # Catalog layout wireframe shimmers
 │   │   ├── SkeletonLoader.css
 │   │   ├── ToastContainer.jsx   # Action alert queue
 │   │   └── ToastContainer.css
-│   ├── App.jsx                  # Main coordinator layout & state hydration
-│   ├── App.css                  # Navbars, banners, & footer styling
+│   ├── App.jsx                  # Main coordinator: navbar, search suggestions, state hydration
+│   ├── App.css                  # Navbar, search dropdown, banners & footer styling
 │   ├── index.css                # Global styles & layout animations
 │   └── main.jsx                 # Entry root mounting
-├── index.html                   # HTML Entry template
+├── index.html                   # HTML entry template
 └── package.json                 # Project dependencies & scripts
 ```
 
@@ -92,7 +102,7 @@ Ensure you have **Node.js** (v18.0 or higher) and **npm** installed.
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/bharatbazaar-storefront.git
+   git clone https://github.com/jash1509/API-based-Product-Listing-ReactJS-.git
    ```
 
 2. **Navigate into the project directory:**
@@ -130,7 +140,9 @@ The output files will be generated in the `dist/` directory, ready to upload to 
 ## 💎 Portfolio Presentation Highlights
 
 If you are showcasing this project in interview panels or portfolio reviews, emphasize these details:
-1. **Efficient State Synchronization**: Hydrating cart and wishlist arrays from `localStorage` on init, coupled with automated `useEffect` triggers for writing updates back asynchronously.
-2. **Layout Stability (UX)**: Showing how skeleton shimmer grids match the exact aspect ratio of ready cards to avoid Cumulative Layout Shift (CLS).
-3. **Advanced Input Validation & Masking**: The credit card field automatically inserts spaces, exp dates insert `/` dynamically, and the UPI field validates VPAs, demonstrating real-world transaction flow control.
-4. **Performance Tuning**: Using React's `useMemo` hooks for combining category tabs, search queries, ratings, and price range filters into a single efficient computation step.
+1. **Smart Search UX**: The live suggestions dropdown demonstrates real-world typeahead UX — matching products, categories, and persisting recent searches in `localStorage`, all wired with `useCallback` for efficient re-computation.
+2. **Efficient State Synchronization**: Hydrating cart and wishlist arrays from `localStorage` on init, coupled with automated `useEffect` triggers for writing updates back asynchronously.
+3. **Layout Stability (UX)**: Skeleton shimmer grids match the exact aspect ratio of ready cards to avoid Cumulative Layout Shift (CLS).
+4. **Advanced Input Validation & Masking**: The credit card field automatically inserts spaces, exp dates insert `/` dynamically, and the UPI field validates VPAs, demonstrating real-world transaction flow control.
+5. **Performance Tuning**: Using React's `useMemo` and `useCallback` hooks for combining category tabs, search queries, ratings, and price range filters into a single efficient computation step.
+6. **Resilient UI**: `onError` image fallbacks ensure no broken image icons appear in production — a professional touch often overlooked in junior projects.
