@@ -71,6 +71,19 @@
   transform: scale(1.04);
 }
 
+/* Broken image fallback placeholder */
+.product-image-container.image-error {
+  background: #f8f9fa;
+  border: 1px dashed #dee2e6;
+  border-radius: 8px;
+}
+
+.product-image-container.image-error::after {
+  content: '🖼️';
+  font-size: 2.5rem;
+  opacity: 0.3;
+}
+
 /* Info Section styling */
 .product-info {
   display: flex;

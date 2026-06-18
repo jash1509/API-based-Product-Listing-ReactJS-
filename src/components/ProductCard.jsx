@@ -41,7 +41,11 @@ const ProductCard = ({ product, isWishlisted, onQuickView, onAddToCart, onToggle
           src={product.image} 
           alt={product.title} 
           className="product-image" 
-          loading="lazy" 
+          loading="lazy"
+          onError={(e) => {
+            e.target.style.display = 'none';
+            e.target.parentNode.classList.add('image-error');
+          }}
         />
       </div>
 
